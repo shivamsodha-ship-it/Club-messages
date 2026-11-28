@@ -55,7 +55,7 @@ export async function POST(req: Request) {
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
       method: "POST",
-      headers: { "x-goog-api-key": key, "content-type": "application/json" },
+      headers: { "x-goog-api-key": key ?? "", "content-type": "application/json" },
       body: JSON.stringify({
         contents: [
           { parts: [{ text: instruction }, { inline_data: { mime_type: mime, data: b64 } }] },
