@@ -52,7 +52,7 @@ export async function POST(req: Request) {
     "Write Gujarati in Gujarati script and English words in English. Context: ladies club WhatsApp message; words like group activity, housie, tambola, card games, one minute games, nasta, Wednesday, congratulations, well done, Diwali, Navratri. " +
     "Output ONLY the transcript, nothing else. If there is no speech, output nothing.";
 
-  const models = modelChain(process.env.GEMINI_MODEL);
+  const models = modelChain(process.env.GEMINI_MODEL, "audio");
   const r = await geminiGenerate(key ?? "", models, {
         contents: [
           { parts: [{ text: instruction }, { inline_data: { mime_type: mime, data: b64 } }] },
