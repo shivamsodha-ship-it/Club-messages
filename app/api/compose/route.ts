@@ -9,8 +9,8 @@ type Body = { mode: "new" | "revise"; said: string; current?: string };
 export async function POST(req: Request) {
   if (!pinOk(req)) return unauthorized();
 
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return Response.json({ error: "ANTHROPIC_API_KEY missing" }, { status: 500 });
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return Response.json({ error: "GEMINI_API_KEY missing" }, { status: 500 });
 
   const body = (await req.json()) as Body;
   const said = (body.said || "").trim();
@@ -21,21 +21,23 @@ export async function POST(req: Request) {
       ? revisePrompt(body.current, said)
       : newMessagePrompt(said);
 
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "x-api-key": key,
-      "anthropic-version": "2023-06-01",
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({
-      model: process.env.CLAUDE_MODEL || "claude-sonnet-5-5",
-      max_tokens: 1000,
-      temperature: 0.4, // low = consistent style
-      system: systemPrompt(),
-      messages: [{ role: "user", content: userText }],
-    }),
-  });
+  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const r = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    {
+      method: "POST",
+      headers: { "x-goog-api-key": key, "content-type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt() }] },
+        contents: [{ role: "user", parts: [{ text: userText }] }],
+        generationConfig: {
+          temperature: 0.4, // low = consistent style
+          maxOutputTokens: 1000,
+          thinkingConfig: { thinkingBudget: 0 },
+        },
+      }),
+    }
+  );
 
   if (!r.ok) {
     const detail = await r.text();
@@ -44,11 +46,11 @@ export async function POST(req: Request) {
   }
 
   const data = await r.json();
-  const message = (data.content || [])
-    .filter((c: { type: string }) => c.type === "text")
-    .map((c: { text: string }) => c.text)
+  const message = (data.candidates?.[0]?.content?.parts || [])
+    .map((p: { text?: string }) => p.text || "")
     .join("")
     .trim();
+  if (!message) return Response.json({ error: "compose", detail: "empty" }, { status: 502 });
 
   return Response.json({ message });
 }

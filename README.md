@@ -3,7 +3,7 @@
 She speaks in Gujarati and gets a ready-to-send English WhatsApp message back. She can change it by speaking again, then sends it with one tap.
 
 ## How it works
-1. **🎤 બોલો (Speak):** the phone records her voice. `/api/transcribe` turns it into text using OpenAI speech-to-text, with the language set to Gujarati.
+1. **🎤 બોલો (Speak):** the phone records her voice. `/api/transcribe` turns it into text using Google Gemini (free tier), told the audio is Gujarati.
 2. Claude writes the message using `lib/styleGuide.ts` and `lib/prompt.ts` (`/api/compose`).
 3. **✏️ બદલો (Change):** she says what to change, e.g. "time 4 vagye lakho". Only that part of the message changes.
 4. **📤 WhatsApp પર મોકલો (Send on WhatsApp):** opens WhatsApp with the message filled in, and she picks the group.
@@ -16,8 +16,7 @@ She speaks in Gujarati and gets a ready-to-send English WhatsApp message back. S
 
 | Name | Value |
 |---|---|
-| `ANTHROPIC_API_KEY` | from console.anthropic.com |
-| `OPENAI_API_KEY` | from platform.openai.com (used only for speech-to-text) |
+| `GEMINI_API_KEY` | free key from aistudio.google.com/apikey (speech-to-text + message writing) |
 | `APP_PIN` | a 4-digit PIN for Mummy, e.g. `2580` |
 | `SIGN_OFF` | *(optional)* e.g. `– Hema, General Secretary 🌸` |
 | `CLAUDE_MODEL` | *(optional)* defaults to `claude-sonnet-5-5`; use `claude-haiku-5-5` for a cheaper option |

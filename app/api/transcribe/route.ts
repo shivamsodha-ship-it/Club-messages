@@ -3,12 +3,12 @@ import { pinOk, unauthorized } from "@/lib/auth";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-// Gujarati speech -> text, using OpenAI transcription.
+// Gujarati speech -> text, using Google Gemini (free tier available).
 export async function POST(req: Request) {
   if (!pinOk(req)) return unauthorized();
 
-  const key = process.env.OPENAI_API_KEY;
-  if (!key) return Response.json({ error: "OPENAI_API_KEY missing" }, { status: 500 });
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return Response.json({ error: "GEMINI_API_KEY missing" }, { status: 500 });
 
   const inForm = await req.formData();
   const audio = inForm.get("audio");
@@ -16,22 +16,28 @@ export async function POST(req: Request) {
     return Response.json({ error: "empty" }, { status: 400 });
   }
 
-  const name = (audio as File).name || "speech.m4a";
-  const form = new FormData();
-  form.append("file", audio, name);
-  form.append("model", process.env.TRANSCRIBE_MODEL || "gpt-4o-transcribe");
-  form.append("language", "gu");
-  // Context words help recognition of club vocabulary.
-  form.append(
-    "prompt",
-    "Ladies club WhatsApp message. Words like: group activity, housie, tambola, card games, one minute games, nasta, Wednesday, badha, aavjo, mahenat, congratulations, well done, Diwali, Navratri."
-  );
+  const mime = (audio.type || "audio/mp4").split(";")[0];
+  const b64 = Buffer.from(await audio.arrayBuffer()).toString("base64");
 
-  const r = await fetch("https://api.openai.com/v1/audio/transcriptions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}` },
-    body: form,
-  });
+  const instruction =
+    "Transcribe this audio exactly as spoken. The speaker talks in Gujarati (sometimes mixed with English words or numbers). " +
+    "Write Gujarati in Gujarati script and English words in English. Context: ladies club WhatsApp message; words like group activity, housie, tambola, card games, one minute games, nasta, Wednesday, congratulations, well done, Diwali, Navratri. " +
+    "Output ONLY the transcript, nothing else. If there is no speech, output nothing.";
+
+  const model = process.env.TRANSCRIBE_MODEL || process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const r = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    {
+      method: "POST",
+      headers: { "x-goog-api-key": key, "content-type": "application/json" },
+      body: JSON.stringify({
+        contents: [
+          { parts: [{ text: instruction }, { inline_data: { mime_type: mime, data: b64 } }] },
+        ],
+        generationConfig: { temperature: 0, maxOutputTokens: 2000, thinkingConfig: { thinkingBudget: 0 } },
+      }),
+    }
+  );
 
   if (!r.ok) {
     const detail = await r.text();
@@ -40,5 +46,9 @@ export async function POST(req: Request) {
   }
 
   const data = await r.json();
-  return Response.json({ text: (data.text || "").trim() });
+  const text = (data.candidates?.[0]?.content?.parts || [])
+    .map((p: { text?: string }) => p.text || "")
+    .join("")
+    .trim();
+  return Response.json({ text });
 }
