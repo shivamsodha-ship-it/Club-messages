@@ -83,5 +83,20 @@ export async function POST(req: Request) {
 
 // Lets the PIN screen check a PIN without spending anything.
 export async function GET(req: Request) {
-  return pinOk(req) ? Response.json({ ok: true }) : unauthorized();
+  if (!pinOk(req)) return unauthorized();
+  // ?models=1 -> list Gemini models this key can use (for setup/debugging only).
+  if (new URL(req.url).searchParams.get("models") && process.env.GEMINI_API_KEY) {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", {
+      headers: { "x-goog-api-key": process.env.GEMINI_API_KEY },
+    });
+    const d = await r.json();
+    return Response.json({
+      models: (d.models || [])
+        .filter((m: { supportedGenerationMethods?: string[] }) =>
+          (m.supportedGenerationMethods || []).includes("generateContent")
+        )
+        .map((m: { name: string }) => m.name),
+    });
+  }
+  return Response.json({ ok: true });
 }
