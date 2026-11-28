@@ -9,8 +9,9 @@ type Body = { mode: "new" | "revise"; said: string; current?: string };
 export async function POST(req: Request) {
   if (!pinOk(req)) return unauthorized();
 
+  const groqKey = process.env.GROQ_API_KEY;
   const key = process.env.GEMINI_API_KEY;
-  if (!key) return Response.json({ error: "GEMINI_API_KEY missing" }, { status: 500 });
+  if (!groqKey && !key) return Response.json({ error: "API key missing" }, { status: 500 });
 
   const body = (await req.json()) as Body;
   const said = (body.said || "").trim();
@@ -20,6 +21,31 @@ export async function POST(req: Request) {
     body.mode === "revise" && body.current
       ? revisePrompt(body.current, said)
       : newMessagePrompt(said);
+
+  if (groqKey) {
+    const gr = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${groqKey}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+        temperature: 0.4,
+        max_tokens: 1000,
+        messages: [
+          { role: "system", content: systemPrompt() },
+          { role: "user", content: userText },
+        ],
+      }),
+    });
+    if (!gr.ok) {
+      const detail = await gr.text();
+      console.error("compose failed", gr.status, detail);
+      return Response.json({ error: "compose", detail }, { status: 502 });
+    }
+    const gd = await gr.json();
+    const gm = (gd.choices?.[0]?.message?.content || "").trim();
+    if (!gm) return Response.json({ error: "compose", detail: "empty" }, { status: 502 });
+    return Response.json({ message: gm });
+  }
 
   const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
   const r = await fetch(

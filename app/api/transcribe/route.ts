@@ -7,13 +7,39 @@ export const maxDuration = 60;
 export async function POST(req: Request) {
   if (!pinOk(req)) return unauthorized();
 
+  const groqKey = process.env.GROQ_API_KEY;
   const key = process.env.GEMINI_API_KEY;
-  if (!key) return Response.json({ error: "GEMINI_API_KEY missing" }, { status: 500 });
+  if (!groqKey && !key) return Response.json({ error: "API key missing" }, { status: 500 });
 
   const inForm = await req.formData();
   const audio = inForm.get("audio");
   if (!(audio instanceof Blob) || audio.size < 1000) {
     return Response.json({ error: "empty" }, { status: 400 });
+  }
+
+  if (groqKey) {
+    // Groq Whisper (free tier). Language forced to Gujarati.
+    const form = new FormData();
+    form.append("file", audio, (audio as File).name || "speech.m4a");
+    form.append("model", process.env.TRANSCRIBE_MODEL || "whisper-large-v3");
+    form.append("language", "gu");
+    form.append(
+      "prompt",
+      "Ladies club WhatsApp message. Words like: group activity, housie, tambola, card games, one minute games, nasta, Wednesday, congratulations, Diwali, Navratri."
+    );
+    form.append("temperature", "0");
+    const gr = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${groqKey}` },
+      body: form,
+    });
+    if (!gr.ok) {
+      const detail = await gr.text();
+      console.error("transcribe failed", gr.status, detail);
+      return Response.json({ error: "transcribe", detail }, { status: 502 });
+    }
+    const gd = await gr.json();
+    return Response.json({ text: (gd.text || "").trim() });
   }
 
   const mime = (audio.type || "audio/mp4").split(";")[0];

@@ -16,7 +16,8 @@ She speaks in Gujarati and gets a ready-to-send English WhatsApp message back. S
 
 | Name | Value |
 |---|---|
-| `GEMINI_API_KEY` | free key from aistudio.google.com/apikey (speech-to-text + message writing) |
+| `GROQ_API_KEY` | free, no card: console.groq.com/keys (used first if set) |
+| `GEMINI_API_KEY` | alternative: aistudio.google.com/apikey |
 | `APP_PIN` | a 4-digit PIN for Mummy, e.g. `2580` |
 | `SIGN_OFF` | *(optional)* e.g. `– Hema, General Secretary 🌸` |
 | `CLAUDE_MODEL` | *(optional)* defaults to `claude-sonnet-5-5`; use `claude-haiku-5-5` for a cheaper option |
