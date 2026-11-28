@@ -24,7 +24,7 @@ export async function POST(req: Request) {
       ? revisePrompt(body.current, said)
       : newMessagePrompt(said);
 
-  if (groqKey) {
+  if (groqKey && !key) {
     const gr = await fetchRetry("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${groqKey}`, "content-type": "application/json" },

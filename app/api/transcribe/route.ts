@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     return Response.json({ error: "empty" }, { status: 400 });
   }
 
-  if (groqKey) {
+  if (groqKey && !key) {
     // Groq Whisper (free tier). Language forced to Gujarati.
     const form = new FormData();
     form.append("file", audio, (audio as File).name || "speech.m4a");
