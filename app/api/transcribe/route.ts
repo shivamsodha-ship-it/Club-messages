@@ -1,4 +1,5 @@
 import { pinOk, unauthorized } from "@/lib/auth";
+import { fetchRetry } from "@/lib/retry";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
       "Ladies club WhatsApp message. Words like: group activity, housie, tambola, card games, one minute games, nasta, Wednesday, congratulations, Diwali, Navratri."
     );
     form.append("temperature", "0");
-    const gr = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+    const gr = await fetchRetry("https://api.groq.com/openai/v1/audio/transcriptions", {
       method: "POST",
       headers: { Authorization: `Bearer ${groqKey}` },
       body: form,
@@ -51,7 +52,7 @@ export async function POST(req: Request) {
     "Output ONLY the transcript, nothing else. If there is no speech, output nothing.";
 
   const model = process.env.TRANSCRIBE_MODEL || process.env.GEMINI_MODEL || "gemini-3.8-flash";
-  const r = await fetch(
+  const r = await fetchRetry(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
       method: "POST",

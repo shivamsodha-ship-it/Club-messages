@@ -1,4 +1,5 @@
 import { pinOk, unauthorized } from "@/lib/auth";
+import { fetchRetry } from "@/lib/retry";
 import { systemPrompt, newMessagePrompt, revisePrompt } from "@/lib/prompt";
 
 export const runtime = "nodejs";
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
       : newMessagePrompt(said);
 
   if (groqKey) {
-    const gr = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const gr = await fetchRetry("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${groqKey}`, "content-type": "application/json" },
       body: JSON.stringify({
@@ -48,7 +49,7 @@ export async function POST(req: Request) {
   }
 
   const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-  const r = await fetch(
+  const r = await fetchRetry(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
       method: "POST",
