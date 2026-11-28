@@ -50,7 +50,7 @@ export async function POST(req: Request) {
     "Write Gujarati in Gujarati script and English words in English. Context: ladies club WhatsApp message; words like group activity, housie, tambola, card games, one minute games, nasta, Wednesday, congratulations, well done, Diwali, Navratri. " +
     "Output ONLY the transcript, nothing else. If there is no speech, output nothing.";
 
-  const model = process.env.TRANSCRIBE_MODEL || process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.TRANSCRIBE_MODEL || process.env.GEMINI_MODEL || "gemini-3.8-flash";
   const r = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
@@ -60,7 +60,7 @@ export async function POST(req: Request) {
         contents: [
           { parts: [{ text: instruction }, { inline_data: { mime_type: mime, data: b64 } }] },
         ],
-        generationConfig: { temperature: 0, maxOutputTokens: 2000, thinkingConfig: { thinkingBudget: 0 } },
+        generationConfig: { temperature: 0, maxOutputTokens: 4000 },
       }),
     }
   );

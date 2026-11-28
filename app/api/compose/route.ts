@@ -47,7 +47,7 @@ export async function POST(req: Request) {
     return Response.json({ message: gm });
   }
 
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
   const r = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
@@ -58,8 +58,7 @@ export async function POST(req: Request) {
         contents: [{ role: "user", parts: [{ text: userText }] }],
         generationConfig: {
           temperature: 0.4, // low = consistent style
-          maxOutputTokens: 1000,
-          thinkingConfig: { thinkingBudget: 0 },
+          maxOutputTokens: 4000,
         },
       }),
     }
