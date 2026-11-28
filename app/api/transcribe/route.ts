@@ -49,7 +49,7 @@ export async function POST(req: Request) {
 
   const instruction =
     "Transcribe this audio exactly as spoken. The speaker talks in Gujarati (sometimes mixed with English words or numbers). " +
-    "Write Gujarati in Gujarati script and English words in English. Context: ladies club WhatsApp message; words like group activity, housie, tambola, card games, one minute games, nasta, Wednesday, congratulations, well done, Diwali, Navratri. " +
+    "Write Gujarati in Gujarati script and English words in English. Context: ladies club WhatsApp message; words like group activity, housie (હાઉઝી / tambola, never housing), tambola, card games, one minute games, nasta, Wednesday, congratulations, well done, Diwali, Navratri. " +
     "Output ONLY the transcript, nothing else. If there is no speech, output nothing.";
 
   const models = modelChain(process.env.GEMINI_MODEL, "audio");
