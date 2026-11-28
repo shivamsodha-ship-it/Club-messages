@@ -1,5 +1,6 @@
 import { pinOk, unauthorized } from "@/lib/auth";
 import { fetchRetry } from "@/lib/retry";
+import { geminiGenerate, modelChain } from "@/lib/gemini";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -51,20 +52,13 @@ export async function POST(req: Request) {
     "Write Gujarati in Gujarati script and English words in English. Context: ladies club WhatsApp message; words like group activity, housie, tambola, card games, one minute games, nasta, Wednesday, congratulations, well done, Diwali, Navratri. " +
     "Output ONLY the transcript, nothing else. If there is no speech, output nothing.";
 
-  const model = process.env.TRANSCRIBE_MODEL || process.env.GEMINI_MODEL || "gemini-3.8-flash";
-  const r = await fetchRetry(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-    {
-      method: "POST",
-      headers: { "x-goog-api-key": key ?? "", "content-type": "application/json" },
-      body: JSON.stringify({
+  const models = modelChain(process.env.GEMINI_MODEL);
+  const r = await geminiGenerate(key ?? "", models, {
         contents: [
           { parts: [{ text: instruction }, { inline_data: { mime_type: mime, data: b64 } }] },
         ],
         generationConfig: { temperature: 0, maxOutputTokens: 4000 },
-      }),
-    }
-  );
+      });
 
   if (!r.ok) {
     const detail = await r.text();

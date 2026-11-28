@@ -1,5 +1,6 @@
 import { pinOk, unauthorized } from "@/lib/auth";
 import { fetchRetry } from "@/lib/retry";
+import { geminiGenerate, modelChain } from "@/lib/gemini";
 import { systemPrompt, newMessagePrompt, revisePrompt } from "@/lib/prompt";
 
 export const runtime = "nodejs";
@@ -48,22 +49,15 @@ export async function POST(req: Request) {
     return Response.json({ message: gm });
   }
 
-  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-  const r = await fetchRetry(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-    {
-      method: "POST",
-      headers: { "x-goog-api-key": key ?? "", "content-type": "application/json" },
-      body: JSON.stringify({
+  const models = modelChain(process.env.GEMINI_MODEL);
+  const r = await geminiGenerate(key ?? "", models, {
         systemInstruction: { parts: [{ text: systemPrompt() }] },
         contents: [{ role: "user", parts: [{ text: userText }] }],
         generationConfig: {
           temperature: 0.4, // low = consistent style
           maxOutputTokens: 4000,
         },
-      }),
-    }
-  );
+      });
 
   if (!r.ok) {
     const detail = await r.text();
