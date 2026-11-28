@@ -73,3 +73,16 @@ export const GREETING_IDEAS = [
   "Dear Team 💐 (for thank-you / well done messages)",
   "Festival-specific, e.g. 'Happy Diwali, dear friends 🪔'",
 ];
+
+// One of these is picked at random for each NEW message (so it isn't always the same).
+// Add the greetings she really uses. If she says a greeting aloud, that always wins.
+export const GREETING_POOL = [
+  "Hello Sweeties 🌸",
+  "Hello Sweeties.\nGood morning.",
+  "Good morning sweeties !! ♥️",
+  "Hello Ladies 🌸",
+  "Dear Friends 💐",
+  "Dear Members 🌼",
+  "Hello Everyone 😊",
+  "Good Morning Ladies ☀️",
+];

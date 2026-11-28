@@ -1,4 +1,4 @@
-import { EXAMPLES, GREETING_IDEAS, SIGN_OFF, CLUB_NAME } from "./styleGuide";
+import { EXAMPLES, GREETING_IDEAS, GREETING_POOL, SIGN_OFF, CLUB_NAME } from "./styleGuide";
 
 export function systemPrompt(): string {
   const examples = EXAMPLES.map(
@@ -36,7 +36,8 @@ ${examples}`;
 }
 
 export function newMessagePrompt(said: string): string {
-  return `<she_said>${said}</she_said>\n\nWrite the WhatsApp message.`;
+  const g = GREETING_POOL[Math.floor(Math.random() * GREETING_POOL.length)];
+  return `<she_said>${said}</she_said>\n\nWrite the WhatsApp message.\nGreeting: if she named a greeting above, use exactly that. Otherwise start with this greeting: ${g.replace(/\n/g, " / ")} (write it as shown, with its line break if any). Only change it if it clearly does not fit the occasion (e.g. "Good morning" for an evening event, or a cheerful greeting for sad news).`;
 }
 
 export function revisePrompt(current: string, instruction: string): string {
