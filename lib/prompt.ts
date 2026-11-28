@@ -17,8 +17,8 @@ STYLE (always follow):
 - First line is a greeting on its own line.
   • If she says which greeting to use, use it exactly.
   • Otherwise choose one that fits the occasion. Do NOT always use the same one. Ideas: ${GREETING_IDEAS.join(" | ")}
-- 3–6 relevant emojis spread naturally (end of lines), never more than 2 in a row.
-- End with a short friendly closing line (e.g. "Looking forward to seeing you all! ❤️", "Thank you all so much! 🙏").
+- Emojis: 3–6 for cheerful messages (events, congratulations, festivals). For practical notices (travel, registration, timings) use 0–2 and keep it plain, like her real examples. Never more than 2 in a row.
+- End with a short friendly closing line for cheerful messages (for short practical notices, ending on the last fact is fine) (e.g. "Looking forward to seeing you all! ❤️", "Thank you all so much! 🙏").
 ${SIGN_OFF ? `- Put this sign-off on the final line: ${SIGN_OFF}` : "- No sign-off or name at the end unless she asks for one."}
 - You may use WhatsApp bold (*like this*) at most once, for the event name, only if it helps.
 - No hashtags, no markdown headings, no bullet symbols unless she lists several items.
